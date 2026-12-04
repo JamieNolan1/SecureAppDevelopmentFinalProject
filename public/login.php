@@ -23,8 +23,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     $user = $query->fetch();
 
-    //insecure, compare these values directly to the plaintext password
-    if ($user && $password === $user["password_hash"]) {
+    //secure, compare the provided password with the hashed password
+    if ($user && password_verify($password, $user["password_hash"])) {
         //replace the session id to prevent session fixation attacks
         session_regenerate_id(true);
 

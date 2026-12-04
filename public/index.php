@@ -33,16 +33,25 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
 $search = trim($_GET["search"] ?? "");
 
-//intentionally insecure, search input is interpolated directly into the query string, allowing SQL injection
+
+//test line, uncomment the following line and comment the actual query below it to check the error handling +log to rhe error.log file
+//$sql = "SELECT * FROM null_table";
+//fixed insecurity, search input is a paramter, preventing SQL injection
 $userID = $_SESSION["user_id"];
 $sql = "SELECT tasks.title, tasks.description, tasks.created_at, users.username
         FROM tasks
         JOIN users ON tasks.user_id = users.user_id
-        WHERE tasks.user_id = $userID AND (tasks.title LIKE '%$search%' OR tasks.description LIKE '%$search%')
+        WHERE tasks.user_id = :user_id AND (tasks.title LIKE :search OR tasks.description LIKE :search)
         ORDER BY tasks.created_at DESC";
-$query = $db->query($sql);
 
-$tasks = $query->fetchAll();
+
+$stmt = $db->prepare($sql);
+$stmt->execute([
+    ':user_id' => $userID,
+    ':search' => "%" . $search . "%",
+]);
+
+$tasks = $stmt->fetchAll();
 ?>
 <!Doctype html>
 <html lang="en">
@@ -88,19 +97,19 @@ $tasks = $query->fetchAll();
         <button type="submit">Search</button>
     </form>
 
-    <!-- intentionally insecure, search term is echoed unescaped, allowing XSS attacks -->
+    <!-- fixed insecurity, search term is properly escaped, preventing reflected XSS -->
     <?php if ($search !== ""): ?>
-        <p>Search results for: <?php echo $search; ?></p>
+        <p>Search results for: <?php echo htmlspecialchars($search, ENT_QUOTES, "UTF-8"); ?></p>
     <?php endif; ?>
     <h3>Task List</h3>
 
-    <!--intentionally insecure, the search is read from the url and writes to the page using innerHTML, allowing XSS attacks-->
+    <!--fixed insecurity, search result is properly escaped, preventing DOM based  XSS -->
     <div id="search-result">  </div>
    <script>
         console.log("HASH:", JSON.stringify(location.hash));
         var term = decodeURIComponent(location.hash.substring(1));
         console.log("TERM:", JSON.stringify(term));
-        document.getElementById('search-result').innerHTML = term;
+        document.getElementById('search-result').textContent = term;
     </script>
 
     <?php if (empty($tasks)) : ?>
@@ -114,8 +123,8 @@ $tasks = $query->fetchAll();
             <li>
                 <h4><?php echo htmlspecialchars($task['title'], ENT_QUOTES, "UTF-8"); ?></h4>
                 <p>by <?php echo htmlspecialchars($task['username'], ENT_QUOTES, "UTF-8"); ?></p>
-                <?php // intentionally insecure, description is rendered as raw HTML (XSS demo) ?>
-                <p><?php echo $task['description']; ?></p>
+                <?php // fixed insecurity, description is properly escaped, preventing stored XSS ?>
+                <p><?php echo htmlspecialchars($task['description'], ENT_QUOTES, "UTF-8"); ?></p>
                 <p><?php echo htmlspecialchars($task['created_at'], ENT_QUOTES, "UTF-8"); ?></p>
             </li>
         </ul>

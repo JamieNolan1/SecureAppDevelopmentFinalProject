@@ -35,8 +35,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $message = "That username is taken";
         } else {
 
-        //Insecure, store the password as plaintext in the database.
-        $passwordHash = $password;
+        //Secure, store the password as a hash in the database, using password_hash(), which defaults to brypt
+        $passwordHash = password_hash($password, PASSWORD_DEFAULT);
 
         //use a prepared statement to insert the new user into the database
         $query = $db->prepare(

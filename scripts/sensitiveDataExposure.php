@@ -1,6 +1,6 @@
 <?php
 //script to demonstrate sensitive data exposure by exposing user passwords
-// run by using C:\xammpp\php\php.exe sensitiveDataExposure.php in the command line when you go to the scripts folder in the FinalProjectApp directory
+// run by using C:\xampp\php\php.exe sensitiveDataExposure.php in the command line when you go to the scripts folder in the FinalProjectApp directory
 $db = new PDO ("sqlite:" . __DIR__ . "/../database/toDoList.db");
 $db->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
 
