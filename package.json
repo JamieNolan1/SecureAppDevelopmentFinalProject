@@ -1,0 +1,21 @@
+{
+  "name": "finalprojectapp",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {},
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JamieNolan1/SecureAppDevelopmentFinalProject.git"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/JamieNolan1/SecureAppDevelopmentFinalProject/issues"
+  },
+  "homepage": "https://github.com/JamieNolan1/SecureAppDevelopmentFinalProject#readme",
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.11"
+  }
+}
